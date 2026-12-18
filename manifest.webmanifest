@@ -1,0 +1,17 @@
+{
+  "name": "LaAgenda · Guía de ocio",
+  "short_name": "LaAgenda",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F1F3F5",
+  "theme_color": "#0E2A3A",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

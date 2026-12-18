@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2A3A">
+  <meta name="description" content="LaAgenda: descubre qué hacer cerca de ti.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.png" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <title>LaAgenda · Guía de ocio</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LaAgenda, inicio">
+      <span class="brand-mark">LA</span><span class="brand-name">LaAgenda</span>
+    </a>
+    <button id="settingsBtn" class="icon-button" aria-label="Ajustes" title="Ajustes">⚙</button>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">TU GUÍA DE OCIO</p>
+      <h1>¿Qué hacemos <span>hoy?</span></h1>
+      <p id="provinceLabel" class="muted">Selecciona tu provincia para empezar.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Herramientas de agenda">
+      <div class="view-switch">
+        <button class="view-btn active" data-view="agenda">Agenda</button>
+        <button class="view-btn" data-view="map">Mapa</button>
+      </div>
+      <button id="filterBtn" class="secondary-button">☷ Filtros</button>
+    </section>
+
+    <section id="filterPanel" class="filter-panel hidden">
+      <div class="filter-grid">
+        <label>Desde<input id="dateFrom" type="date"></label>
+        <label>Hasta<input id="dateTo" type="date"></label>
+        <label>Provincia<select id="filterProvince"><option value="">Mi provincia</option></select></label>
+        <label>Localidad<input id="filterLocality" type="search" placeholder="Todas las localidades"></label>
+        <label class="wide">Tipo de evento<select id="filterCategory"><option value="">Todos los tipos</option></select></label>
+      </div>
+      <div class="filter-actions"><button id="clearFilters" class="text-button">Limpiar</button><button id="applyFilters" class="primary-button">Aplicar filtros</button></div>
+    </section>
+
+    <div id="status" class="status" role="status">Preparando tu agenda…</div>
+    <section id="agendaView" class="agenda-view"></section>
+    <section id="mapView" class="map-placeholder hidden">
+      <div class="map-icon">⌖</div><h2>Mapa de actividades</h2>
+      <p>En esta primera versión estamos preparando la vista geográfica. Los eventos con coordenadas se incorporarán aquí.</p>
+    </section>
+    <section id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">✦</div><h2>Todavía no hay eventos</h2>
+      <p>No encontramos actividades con estos filtros. Prueba con otras fechas o categorías.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="agenda"><span>▤</span>Agenda</button>
+    <button class="nav-item" data-view="map"><span>⌖</span>Mapa</button>
+    <button class="nav-item" id="favoritesBtn"><span>♡</span>Favoritos</button>
+  </nav>
+
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" class="modal-card" id="settingsForm">
+      <button class="close-button" value="cancel" aria-label="Cerrar">×</button>
+      <p class="eyebrow">PERSONALIZA LAAGENDA</p>
+      <h2>Ajustes</h2>
+      <label>Provincia de descarga
+        <select id="settingsProvince"></select>
+      </label>
+      <p class="help">LaAgenda almacena únicamente los eventos de una provincia. Al cambiarla, sustituiremos los datos locales de la provincia anterior.</p>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancelar</button><button id="saveSettings" class="primary-button" value="default">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="eventDialog" class="modal">
+    <article id="eventDetail" class="modal-card event-detail"></article>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
