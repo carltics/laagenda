@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "la Agenda · Eventos por provincia",
+  "short_name": "la Agenda",
+  "description": "Eventos de tu provincia en lista y mapa.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D7A7F",
+  "theme_color": "#0D7A7F",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
