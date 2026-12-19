@@ -1,37 +1,89 @@
-import {PROVINCES,STORAGE_KEY} from "./config.js";
-import {getAllEvents,replaceProvinceEvents,clearAllEvents,getMeta} from "./storage.js";
-import {fetchFromSources,SOURCES} from "./sources/index.js";
+import { KEYS, loadJSON } from "./core/config.js";
+import { $, store, esc, monthStart, hhmm } from "./core/util.js";
+import { getAll, clearAll } from "./data/storage.js";
+import { sync } from "./data/sync.js";
+import { applyFilters, emptyFilters, countActive } from "./data/filters.js";
+import { loadFavs } from "./data/favorites.js";
+import { availableProvinces, sourcesFor } from "./sources/index.js";
+import { renderList } from "./ui/list.js";
+import { showMap } from "./ui/map.js";
+import { openDetail } from "./ui/detail.js";
+import { openGate, closeGate } from "./ui/gate.js";
+import { initSettings, fillSettings } from "./ui/settings.js";
 
-const $=id=>document.getElementById(id);
-let settings=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||{province:""};
-let events=[],currentView="agenda",favoritesOnly=false;
-const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-function populateProvinces(){for(const id of ["settingsProvince","filterProvince"]){const el=$(id);el.innerHTML=id==="filterProvince"?' <option value="">Mi provincia</option>':"";PROVINCES.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p;el.append(o);});} $("settingsProvince").value=settings.province||"";}
-function setStatus(s){$("status").textContent=s;}
-function monthStart(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1);}
-function visibleEvents(){const from=$("dateFrom").value?new Date($("dateFrom").value+"T00:00:00"):monthStart();const to=$("dateTo").value?new Date($("dateTo").value+"T23:59:59"):null;const locality=norm($("filterLocality").value);const cat=$("filterCategory").value;const prov=$("filterProvince").value||settings.province;return events.filter(e=>{if(!e.startDate)return false;const d=new Date(e.startDate);return d>=monthStart()&&d>=from&&(!to||d<=to)&&(!prov||norm(e.province)===norm(prov))&&(!locality||norm(e.locality).includes(locality))&&(!cat||e.category===cat)&&(!favoritesOnly||isFavorite(e.id));}).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));}
-function getFavorites(){return JSON.parse(localStorage.getItem("laagenda-favorites")||"[]");}
-function isFavorite(id){return getFavorites().includes(id);}
-function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function render(){const list=visibleEvents();const cats=[...new Set(events.map(e=>e.category).filter(Boolean))].sort();const select=$("filterCategory");const old=select.value;select.innerHTML='<option value="">Todos los tipos</option>'+cats.map(c=>`<option>${escapeHTML(c)}</option>`).join("");select.value=old;
-$("agendaView").innerHTML="";$("emptyState").classList.toggle("hidden",list.length>0||currentView==="map");if(currentView==="map")return;
-let lastMonth="";let lastDay="";for(const e of list){const d=new Date(e.startDate);const month=d.toLocaleDateString("es-ES",{month:"long",year:"numeric"});const dayKey=d.toDateString();if(month!==lastMonth){const h=document.createElement("h2");h.className="month-heading";h.textContent=month; $("agendaView").append(h);lastMonth=month;lastDay="";}
-if(dayKey!==lastDay){const block=document.createElement("div");block.className="day-block";block.innerHTML=`<div class="day-label"><strong>${d.getDate()}</strong><span>${d.toLocaleDateString("es-ES",{weekday:"short"})}</span></div><div class="day-events"></div>`;$("agendaView").append(block);lastDay=dayKey;}
-const block=$("agendaView").lastElementChild;const time=e.startTime||d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});const card=document.createElement("article");card.className="event-card";card.innerHTML=`<div class="event-time">${escapeHTML(time)}</div><div><div class="event-title">${escapeHTML(e.title)}</div><div class="event-place">${escapeHTML([e.venue,e.locality].filter(Boolean).join(" · ")||e.province)}</div><span class="event-category">${escapeHTML(e.category||"Otros")}</span></div>`;card.addEventListener("click",()=>showDetail(e));block.querySelector(".day-events").append(card);}
+const VIEWS = ["agenda", "map", "favs", "settings"];
+let settings = store.get(KEYS.settings, { province: "" }), provinces = [], avail = new Map(), events = [], view = "agenda", filters = emptyFilters(), syncing = false, hasSources = true, lastSync = 0;
+const setStatus = t => $("status").textContent = t;
+const center = () => { const p = provinces.find(x => x[0] === settings.province); return p ? [p[1], p[2]] : [40.4, -3.7]; };
+const load = async () => (await getAll()).filter(e => e.province === settings.province && new Date(e.endDate || e.startDate) >= monthStart());
+
+async function renderFavs() {
+  const a = await loadFavs(); renderList($("favList"), a, openDetail, { real: true }); $("favEmpty").classList.toggle("hidden", !!a.length);
 }
-function showDetail(e){const d=new Date(e.startDate);$("eventDetail").innerHTML=`<button class="close-button" id="closeDetail">×</button>${e.image?`<img class="detail-image" src="${escapeHTML(e.image)}" alt="">`:""}<div class="detail-content"><p class="eyebrow">${escapeHTML(e.category||"ACTIVIDAD")}</p><h2>${escapeHTML(e.title)}</h2><div class="detail-meta">📅 ${d.toLocaleDateString("es-ES",{dateStyle:"full"})}${e.startTime?" · "+escapeHTML(e.startTime):""}<br>📍 ${escapeHTML([e.venue,e.address,e.locality,e.province].filter(Boolean).join(", "))}${e.price?"<br>€ "+escapeHTML(e.price):""}</div><p class="detail-description">${escapeHTML(e.description||"No hay descripción disponible.")}</p><div class="detail-actions"><button id="favoriteEvent">${isFavorite(e.id)?"♥ Guardado":"♡ Guardar"}</button><button id="addCalendar" class="outline">Añadir al calendario</button>${e.ticketUrl?`<a href="${escapeHTML(e.ticketUrl)}" target="_blank" rel="noopener">Entradas</a>`:""}${e.eventUrl?`<a href="${escapeHTML(e.eventUrl)}" target="_blank" rel="noopener" class="outline">Más información</a>`:""}</div></div>`;
-$("eventDialog").showModal();$("closeDetail").onclick=()=>$("eventDialog").close();$("favoriteEvent").onclick=()=>{let f=getFavorites();f=isFavorite(e.id)?f.filter(x=>x!==e.id):[...f,e.id];localStorage.setItem("laagenda-favorites",JSON.stringify(f));$("favoriteEvent").textContent=isFavorite(e.id)?"♥ Guardado":"♡ Guardar";};$("addCalendar").onclick=()=>downloadICS(e);}
-function downloadICS(e){const start=new Date(e.startDate);const end=e.endDate?new Date(e.endDate):new Date(start.getTime()+2*3600000);const fmt=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");const esc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LaAgenda//ES","BEGIN:VEVENT",`UID:${esc(e.id)}@laagenda`,`DTSTAMP:${fmt(new Date())}`,`DTSTART:${fmt(start)}`,`DTEND:${fmt(end)}`,`SUMMARY:${esc(e.title)}`,`DESCRIPTION:${esc(e.description)}`,`LOCATION:${esc([e.venue,e.address,e.locality,e.province].filter(Boolean).join(", "))}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="laagenda-evento.ics";a.click();URL.revokeObjectURL(a.href);}
-async function syncInBackground(){if(!settings.province)return;setStatus("Mostrando datos guardados · Actualizando en segundo plano…");const {events:newEvents,diagnostics}=await fetchFromSources(settings.province,setStatus);if(newEvents.length){await replaceProvinceEvents(settings.province,newEvents);events=await getAllEvents();render();}const ok=diagnostics.filter(d=>d.ok).length;const fail=diagnostics.filter(d=>!d.ok);setStatus(diagnostics.length?`Actualización terminada: ${ok} fuentes correctas${fail.length?`, ${fail.length} con error`:""}. ${newEvents.length} eventos recibidos.`:"Sin fuentes activas.");console.table(diagnostics);}
-async function load(){events=(await getAllEvents()).filter(e=>new Date(e.startDate)>=monthStart());render();if(!settings.province){$("settingsDialog").showModal();setStatus("Selecciona una provincia para descargar tu agenda.");return;}$("provinceLabel").textContent=`Agenda de ${settings.province}`;syncInBackground();}
-function switchView(view){currentView=view;$("agendaView").classList.toggle("hidden",view!=="agenda");$("mapView").classList.toggle("hidden",view!=="map");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));render();}
-populateProvinces();
-$("settingsBtn").onclick=()=>$("settingsDialog").showModal();
-$("saveSettings").onclick=async e=>{e.preventDefault();const p=$("settingsProvince").value;if(!p)return;const changed=settings.province&&settings.province!==p;settings={province:p};localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));if(changed)await clearAllEvents();$("settingsDialog").close();$("provinceLabel").textContent=`Agenda de ${p}`;events=await getAllEvents();render();syncInBackground();};
-$("filterBtn").onclick=()=>$("filterPanel").classList.toggle("hidden");
-$("applyFilters").onclick=render;
-$("clearFilters").onclick=()=>{$("dateFrom").value="";$("dateTo").value="";$("filterProvince").value="";$("filterLocality").value="";$("filterCategory").value="";render();};
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
-$("favoritesBtn").onclick=()=>{favoritesOnly=!favoritesOnly;$("favoritesBtn").classList.toggle("active",favoritesOnly);switchView("agenda");render();};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
-load();
+function showVenue(v) {
+  $("venueName").textContent = `${v.name} · ${v.events.length} evento${v.events.length > 1 ? "s" : ""}`;
+  renderList($("venueList"), v.events, openDetail); $("venuePanel").classList.remove("hidden");
+  $("venuePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function renderAll() {
+  const filterable = view === "agenda" || view === "map";
+  VIEWS.forEach(v => $(v + "View").classList.toggle("hidden", v !== view));
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $("filterBtn").classList.toggle("hidden", !filterable); $("status").classList.toggle("hidden", !filterable);
+  if (!filterable) { $("filterPanel").classList.add("hidden"); $("emptyState").classList.add("hidden"); }
+  if (view === "settings") return fillSettings(settings.province);
+  if (view === "favs") return renderFavs();
+  const list = applyFilters(events, filters), cats = [...new Set(events.map(e => e.category))].sort(), locs = [...new Set(events.map(e => e.locality).filter(Boolean))].sort();
+  const sel = $("fCategory"), sig = cats.join("|");
+  if (sel.dataset.sig !== sig) { sel.innerHTML = '<option value="">Todos</option>' + cats.map(c => `<option>${esc(c)}</option>`).join(""); sel.value = filters.category; sel.dataset.sig = sig; }
+  if (locs.length < 2) filters.locality = ""; // con una sola localidad no tiene sentido filtrar por ella
+  $("fLocalityWrap").classList.toggle("hidden", locs.length < 2);
+  $("localityList").innerHTML = locs.map(l => `<option value="${esc(l)}">`).join("");
+  const n = countActive(filters); $("filterBadge").textContent = n; $("filterBadge").classList.toggle("hidden", !n);
+  $("resultCount").textContent = `${list.length} de ${events.length} eventos`;
+  const loading = syncing && !events.length;
+  $("emptyState").classList.toggle("hidden", view !== "agenda" || !!list.length || loading);
+  $("emptyTitle").textContent = !hasSources ? "Aún no hay datos para esta provincia" : events.length ? "Sin resultados" : "Todavía no hay eventos";
+  $("emptyText").textContent = !hasSources ? "Estamos incorporando nuevas fuentes. Prueba con otra provincia desde Configuración." : events.length ? "Prueba con otras fechas, localidad o tipo de evento." : "No hay actividades guardadas; se actualizarán en cuanto haya conexión.";
+  if (view === "agenda") renderList($("agendaView"), list, openDetail);
+  else { $("venuePanel").classList.add("hidden");
+    showMap(list, center(), showVenue).then(r => $("mapNote").textContent = r.total ? `${r.venues} centros con ${r.mapped} de ${r.total} eventos ubicados. Pulsa un marcador para ver sus eventos.` : "No hay eventos con estos filtros.")
+      .catch(() => $("mapNote").textContent = "No se pudo cargar el mapa (comprueba la conexión)."); }
+}
+async function startSync() {
+  const p = settings.province; if (!p) return;
+  syncing = true; $("spinner").classList.remove("hidden"); setStatus(navigator.onLine ? "Actualizando eventos en segundo plano…" : "Sin conexión: mostrando los datos guardados.");
+  hasSources = (await sourcesFor(p)).length > 0;
+  const res = await sync(p, { onData: async () => { if (settings.province === p) { events = await load(); if (view === "agenda") renderAll(); } } }).catch(() => null);
+  if (settings.province !== p || res === null) return;
+  syncing = false; lastSync = Date.now(); $("spinner").classList.add("hidden"); events = await load(); if (view === "agenda" || view === "map") renderAll();
+  const bad = res.diag.filter(d => !d.ok).length;
+  setStatus(!res.sources ? "" : `Actualizado a las ${hhmm(new Date())} · ${events.length} eventos${bad ? ` · ${bad} fuente(s) con error (ver Configuración)` : ""}`);
+}
+async function enter() {
+  $("app").classList.remove("hidden"); view = "agenda"; await loadFavs(); events = await load(); renderAll(); startSync();
+}
+async function choose(p) {
+  if (p === settings.province) return closeGate();
+  if (settings.province && !confirm(`Se eliminarán los eventos guardados de ${settings.province} (tus favoritos se conservan) y se descargarán los de ${p}. ¿Continuar?`)) return;
+  settings = { province: p }; store.set(KEYS.settings, settings); await clearAll(); events = []; closeGate(); enter();
+}
+const gate = () => openGate({ provinces: provinces.map(p => p[0]), avail, current: settings.province, onPick: choose, onCancel: settings.province ? closeGate : null });
+
+function bind() {
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { view = b.dataset.view; scrollTo(0, 0); renderAll(); });
+  $("filterBtn").onclick = () => { const h = $("filterPanel").classList.toggle("hidden"); $("filterBtn").setAttribute("aria-expanded", String(!h)); };
+  $("venueClose").onclick = () => $("venuePanel").classList.add("hidden");
+  const read = () => { filters = { q: $("fQ").value, from: $("fFrom").value, to: $("fTo").value, locality: $("fLocality").value, category: $("fCategory").value, free: $("fFree").checked }; renderAll(); };
+  ["fQ", "fFrom", "fTo", "fLocality", "fCategory", "fFree"].forEach(id => $(id).addEventListener(id === "fQ" || id === "fLocality" ? "input" : "change", read));
+  $("clearFilters").onclick = () => { filters = emptyFilters(); ["fQ", "fFrom", "fTo", "fLocality", "fCategory"].forEach(id => $(id).value = ""); $("fFree").checked = false; renderAll(); };
+  addEventListener("laagenda-favs", () => { if (view === "agenda" || view === "favs") renderAll(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && settings.province && Date.now() - lastSync > 30 * 60 * 1000) startSync(); });
+  addEventListener("online", () => settings.province && startSync());
+  initSettings({ onChangeProv: gate, onRefresh: startSync });
+}
+(async () => {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  provinces = await loadJSON("./assets/data/provinces.json"); avail = await availableProvinces(); bind();
+  if (!settings.province) gate(); else enter();
+})();

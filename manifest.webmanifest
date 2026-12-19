@@ -1,17 +1,19 @@
 {
-  "name": "LaAgenda · Guía de ocio",
-  "short_name": "LaAgenda",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#F1F3F5",
-  "theme_color": "#0E2A3A",
+  "id": "./",
+  "name": "la Agenda · Eventos por provincia",
+  "short_name": "la Agenda",
+  "description": "Eventos de tu provincia en lista y mapa.",
   "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D7A7F",
+  "theme_color": "#0D7A7F",
+  "categories": ["lifestyle", "entertainment"],
   "icons": [
-    {
-      "src": "./assets/icon.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

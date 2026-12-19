@@ -1,22 +1,17 @@
-# LaAgenda PWA — primera versión de trabajo
+# la Agenda · PWA de eventos por provincia
+Repositorio: `carltics/laagenda` → publicar en GitHub Pages (Settings ▸ Pages ▸ rama `main`, carpeta `/root`): `https://carltics.github.io/laagenda/`.
 
-## Puesta en marcha
-Sube el contenido de esta carpeta a un repositorio GitHub Pages y abre la URL por HTTPS. También puedes probarlo con un servidor local (por ejemplo, VS Code Live Server); los módulos ES y Service Worker requieren HTTP/HTTPS, no `file://`.
+## Funcionamiento
+1. Al abrir por primera vez solo se muestra el selector de provincia. Se puede cambiar en **Ajustes** (borra los datos de la anterior).
+2. Se descargan los eventos de la provincia en segundo plano (no bloquea la navegación) y se guardan en IndexedDB. En cada apertura se actualizan: se eliminan eventos anteriores al mes en curso, los que ya no existen en la fuente y se modifican los cambiados. Si una fuente falla, se conservan sus datos guardados.
+3. Menú inferior: Listado, Mapa (un marcador por centro con sus eventos), Favoritos (se conservan hasta borrarlos, sin importar fecha o provincia) y Configuración (provincia, instalación, estado de fuentes). Filtros en la cabecera (texto, fechas, localidad si hay más de una, tipo, gratuitos). Detalle: imagen, título, descripción (HTML saneado), «Añadir a mi agenda» (.ics), «Cómo llegar», «Más información».
+4. Instalable (botón «Instalar» en Chrome/Edge/Android; iOS: Compartir ▸ Añadir a pantalla de inicio).
 
-## Estado inicial de conectores
-- `jcyl.js`: consulta la API OpenDataSoft de la agenda cultural de Castilla y León. La prueba real de CORS debe hacerse desde el dominio donde se publique.
-- `elotro.js`: conector RSS preparado para probar el feed HTTPS de El Otro Valladolid. Desactivado inicialmente.
-- `uva.js`: plantilla pendiente de configurar con la URL RSS concreta que genere la página de suscripciones UVa. Desactivado; no se inventa el endpoint.
+## Estructura
+`assets/icons` iconos · `assets/data/provinces.json` provincias · `assets/data/sources.json` fuentes · `js/core` · `js/data` (normalización, IndexedDB, filtros, sincronización) · `js/sources` (conectores ods/json/rss/csv) · `js/ui` (selector, lista, mapa, detalle, ajustes).
 
-Para activar o desactivar fuentes, modifica `enabled` en `js/sources/index.js`.
+## Añadir una provincia o fuente
+Añade un objeto a `assets/data/sources.json` con `type` (`ods`, `json`, `rss`, `csv`), `url`, `provinces` y `map` (nombre o ruta con puntos de cada campo; se prueban los candidatos en orden). Ajustes ▸ «Estado de las fuentes» muestra recibidos/descartados y errores para afinar el mapeo. Las fuentes deben enviar cabeceras CORS.
 
-## Modelo común
-Todos los conectores deben devolver objetos con el esquema definido en `js/normalize.js`. Añade un archivo `js/sources/nombre.js` por fuente e impórtalo en `js/sources/index.js`.
-
-## Limitaciones conocidas de esta versión
-- La vista de mapa es todavía un marcador visual; falta integrar Leaflet y los mosaicos de OpenStreetMap.
-- La fuente JCyL usa mapeo genérico inicial. Habrá que ajustar los nombres exactos de campos al inspeccionar la respuesta real de la API.
-- Los filtros de provincia/localidad no descargan otras provincias: la descarga queda limitada a la provincia configurada.
-- La actualización se inicia al abrir la app y no bloquea la primera renderización. Los navegadores móviles no garantizan ejecución cuando la PWA está cerrada.
-- Se muestran eventos desde el primer día del mes actual; no se navega a meses anteriores.
-- Para evitar perder eventos si una fuente falla, el comportamiento de sincronización deberá mejorarse: esta versión reemplaza los eventos de esa provincia cuando recibe resultados. Conviene no activar nuevas fuentes hasta validar su respuesta.
+## Pendiente de validar con datos reales
+Euskadi y JCyL tienen el mapeo de campos por candidatos; confírmalos en «Estado de las fuentes».
