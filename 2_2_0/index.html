@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0D7A7F">
+  <meta name="description" content="la Agenda: eventos de tu provincia en lista y mapa.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="la Agenda">
+  <link rel="stylesheet" href="./css/styles.css">
+  <title>la Agenda · Eventos por provincia</title>
+  <script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event("laagenda-installable"))});</script>
+</head>
+<body>
+  <!-- 1. Selección de provincia: lo primero que se ve, sin scroll de página -->
+  <section id="gate" class="gate hidden" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <img class="gate-logo" src="./assets/icons/icon-192.png" alt="la Agenda" width="64" height="64">
+      <h1 id="gateTitle">Elige tu provincia</h1>
+      <p id="gateHint" class="muted"></p>
+      <input id="provSearch" type="search" placeholder="Buscar provincia…" autocomplete="off" aria-label="Buscar provincia">
+      <div id="provList" class="prov-list"></div>
+      <div class="gate-actions"><button id="gateCancel" class="text-button hidden" type="button">Cancelar</button></div>
+    </div>
+  </section>
+
+  <!-- 2. Aplicación -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="top-side"><button id="provBtn" class="prov-chip" type="button" aria-label="Cambiar provincia">📍 <span id="provName"></span> ▾</button></div>
+      <a class="brand" href="./" aria-label="la Agenda"><span>laAgenda</span><svg viewBox="0 0 24 30" width="16" height="20" aria-hidden="true"><path d="M12 29C12 29 2 17.5 2 11a10 10 0 0 1 20 0c0 6.5-10 18-10 18z" fill="#FBC724"/><circle cx="12" cy="11" r="4" fill="#0D7A7F"/></svg></a>
+      <div class="top-side right"><span id="spinner" class="spinner hidden" title="Actualizando datos…" aria-label="Actualizando datos"></span><button id="filterBtn" class="icon-button" type="button" aria-label="Filtros" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="filterBadge" class="badge hidden"></span></button></div>
+    </header>
+
+    <main>
+      <section id="filterPanel" class="filter-panel hidden" aria-label="Filtros">
+        <div class="filter-grid">
+          <label class="wide">Buscar<input id="fQ" type="search" placeholder="Título, lugar, tema…"></label>
+          <label>Desde<input id="fFrom" type="date"></label>
+          <label>Hasta<input id="fTo" type="date"></label>
+          <label id="fLocalityWrap">Localidad<input id="fLocality" type="search" list="localityList" placeholder="Todas"><datalist id="localityList"></datalist></label>
+          <label id="fDistrictWrap">Barrio / distrito<select id="fDistrict"><option value="">Todos</option></select></label>
+          <label id="fVenueWrap" class="wide">Centro o lugar<input id="fVenue" type="search" list="venueOptions" placeholder="Teatro, biblioteca, museo…"><datalist id="venueOptions"></datalist></label>
+          <label>Tipo de evento<select id="fCategory"><option value="">Todos</option></select></label>
+          <label class="check"><input id="fFree" type="checkbox"> Solo gratuitos</label>
+        </div>
+        <div class="filter-actions"><span id="resultCount" class="muted"></span><button id="clearFilters" class="text-button" type="button">Limpiar filtros</button></div>
+      </section>
+
+      <p id="status" class="status" role="status"></p>
+      <section id="agendaView" class="agenda-view"></section>
+      <section id="mapView" class="map-view hidden">
+        <div id="map"></div><p id="mapNote" class="muted"></p>
+        <div id="venuePanel" class="venue-panel hidden"><div class="venue-head"><strong id="venueName"></strong><button id="venueClose" type="button" aria-label="Cerrar">×</button></div><div id="venueList"></div></div>
+      </section>
+      <section id="favsView" class="hidden">
+        <h2 class="month-heading" style="margin-top:6px">Mis favoritos</h2>
+        <div id="favList"></div>
+        <div id="favEmpty" class="empty-state hidden"><div class="empty-icon">♡</div><h2>Aún no tienes favoritos</h2><p>Abre un evento y pulsa «Guardar en favoritos». Se conservarán hasta que los quites, sea cual sea su fecha o provincia.</p></div>
+      </section>
+      <section id="settingsView" class="settings-view hidden">
+        <h2>Configuración</h2>
+        <p class="set-row"><span>Provincia</span><strong id="setProv"></strong></p>
+        <div class="set-actions">
+          <button id="changeProv" class="primary-button" type="button">Cambiar provincia</button>
+          <button id="refreshNow" class="secondary-button" type="button">Actualizar ahora</button>
+        </div>
+        <p class="help">Al cambiar de provincia se eliminan los eventos guardados de la anterior (los favoritos se conservan) y se descargan los nuevos. Los datos se actualizan en segundo plano cada vez que abres la app.</p>
+        <h3>Instalar como aplicación</h3>
+        <div class="set-actions"><button class="install-btn primary-button hidden" type="button">⬇ Instalar app</button></div>
+        <div id="installHint" class="help"><p><b>📱 Android (Chrome):</b> pulsa «Instalar app» o abre el menú ⋮ ▸ «Instalar aplicación» / «Añadir a pantalla de inicio» ▸ Instalar.</p><p><b>🍎 iPhone / iPad (Safari):</b> pulsa el botón Compartir (cuadrado con flecha) ▸ «Añadir a pantalla de inicio» ▸ Añadir. En iOS debe hacerse desde Safari.</p><p><b>💻 Ordenador (Chrome / Edge):</b> icono de instalar en la barra de direcciones.</p></div>
+        <h3>Estado de las fuentes</h3>
+        <p id="lastSync" class="help"></p>
+        <ul id="diagList" class="diag"></ul>
+        <p class="help">v<span id="ver"></span></p>
+      </section>
+      <section id="emptyState" class="empty-state hidden"><div class="empty-icon">✦</div><h2 id="emptyTitle"></h2><p id="emptyText"></p></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="active" data-view="agenda" type="button"><span class="ic">☰</span>Listado</button>
+      <button data-view="map" type="button"><span class="ic">⌖</span>Mapa</button>
+      <button data-view="favs" type="button"><span class="ic">♡</span>Favoritos</button>
+      <button data-view="settings" type="button"><span class="ic">⚙</span>Configuración</button>
+    </nav>
+
+    <dialog id="eventDialog" class="modal"><article id="eventDetail" class="modal-card event-detail"></article></dialog>
+  </div>
+  <noscript><p style="padding:2rem">la Agenda necesita JavaScript.</p></noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
