@@ -1,0 +1,583 @@
+[
+ {
+  "id": "jcyl",
+  "name": "Junta de Castilla y León · Agenda cultural",
+  "type": "ods",
+  "enabled": true,
+  "provinces": [
+   "Ávila",
+   "Burgos",
+   "León",
+   "Palencia",
+   "Salamanca",
+   "Segovia",
+   "Soria",
+   "Valladolid",
+   "Zamora"
+  ],
+  "url": "https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/eventos-de-la-agenda-cultural-categorizados-y-geolocalizados/records",
+  "maxRecords": 5000,
+  "map": {
+   "id": [
+    "id",
+    "identificador",
+    "id_evento"
+   ],
+   "title": [
+    "titulo",
+    "title",
+    "nombre"
+   ],
+   "description": [
+    "descripcion",
+    "description",
+    "texto",
+    "resumen"
+   ],
+   "startDate": [
+    "fecha_inicio",
+    "fecha_de_inicio",
+    "fechainicio",
+    "start_date",
+    "fecha"
+   ],
+   "endDate": [
+    "fecha_fin",
+    "fecha_de_fin",
+    "fechafin",
+    "end_date"
+   ],
+   "startTime": [
+    "hora_inicio",
+    "hora"
+   ],
+   "locality": [
+    "municipio",
+    "nombre_municipio",
+    "localidad",
+    "nombre_localidad",
+    "poblacion",
+    "municipio_nombre"
+   ],
+   "province": [
+    "provincia",
+    "nombre_provincia",
+    "provincia_nombre"
+   ],
+   "venue": [
+    "lugar_celebracion",
+    "lugar",
+    "espacio",
+    "nombre_del_lugar"
+   ],
+   "address": [
+    "direccion",
+    "dirección"
+   ],
+   "category": [
+    "categoria",
+    "categorias",
+    "tipo",
+    "tematica"
+   ],
+   "price": [
+    "precio"
+   ],
+   "free": [
+    "gratuito"
+   ],
+   "image": [
+    "imagen",
+    "url_imagen",
+    "image"
+   ],
+   "eventUrl": [
+    "enlace",
+    "url",
+    "web",
+    "enlace_contenido"
+   ],
+   "latitude": [
+    "latitud",
+    "lat"
+   ],
+   "longitude": [
+    "longitud",
+    "lon"
+   ],
+   "coords": [
+    "geo_point_2d",
+    "geolocalizacion",
+    "coordenadas"
+   ],
+   "district": [
+    "distrito",
+    "barrio"
+   ]
+  },
+  "region": "Castilla y León"
+ },
+ {
+  "id": "euskadi",
+  "name": "Euskadi · Kulturklik (API de eventos)",
+  "type": "json",
+  "enabled": true,
+  "note": "Pendiente de validar con respuesta real: ajustar 'map' según los campos devueltos por la API.",
+  "provinces": [
+   "Álava",
+   "Guipúzcoa",
+   "Vizcaya"
+  ],
+  "url": "https://api.euskadi.eus/culture/events/v1.0/events/upcoming",
+  "fallbackUrls": [
+   "https://api.euskadi.eus/culture/events/v1.0/events"
+  ],
+  "itemsPath": "items",
+  "paginate": {
+   "page": "_page",
+   "size": "_elements",
+   "pageSize": 50,
+   "maxPages": 20
+  },
+  "provinceCodes": {
+   "01": "Álava",
+   "1": "Álava",
+   "20": "Guipúzcoa",
+   "48": "Vizcaya"
+  },
+  "map": {
+   "id": [
+    "id",
+    "oid"
+   ],
+   "title": [
+    "nameEs",
+    "name",
+    "nameEu"
+   ],
+   "description": [
+    "descriptionEs",
+    "description",
+    "descriptionEu"
+   ],
+   "startDate": [
+    "startDate",
+    "openingDate"
+   ],
+   "endDate": [
+    "endDate",
+    "closingDate"
+   ],
+   "startTime": [
+    "openingHoursEs",
+    "hour",
+    "startTime"
+   ],
+   "locality": [
+    "municipalityEs",
+    "municipality",
+    "municipalityName",
+    "municipalityNameEs",
+    "municipalityNameEs",
+    "municipio"
+   ],
+   "province": [
+    "provinceNoraCode",
+    "provinceEs",
+    "provinceName",
+    "province",
+    "territoryEs",
+    "territory",
+    "territorycode",
+    "provincia"
+   ],
+   "venue": [
+    "establishmentEs",
+    "establishmentName",
+    "placeEs",
+    "venueEs"
+   ],
+   "address": [
+    "addressEs",
+    "address"
+   ],
+   "category": [
+    "typeEs",
+    "type.nameEs",
+    "type",
+    "categoryEs"
+   ],
+   "price": [
+    "priceEs",
+    "price"
+   ],
+   "image": [
+    "images",
+    "imageUrl",
+    "image"
+   ],
+   "eventUrl": [
+    "sourceUrlEs",
+    "sourceUrl",
+    "url",
+    "friendlyUrlEs"
+   ],
+   "latitude": [
+    "latitude",
+    "lat",
+    "geo.latitude",
+    "latwgs84"
+   ],
+   "longitude": [
+    "longitude",
+    "lon",
+    "geo.longitude",
+    "lonwgs84"
+   ]
+  },
+  "region": "País Vasco"
+ },
+ {
+  "id": "madrid",
+  "name": "Ayuntamiento de Madrid · Agenda de eventos",
+  "type": "json",
+  "enabled": true,
+  "provinces": [
+   "Madrid"
+  ],
+  "url": "https://datos.madrid.es/egob/catalogo/206974-0-agenda-eventos-culturales-100.json",
+  "itemsPath": "@graph",
+  "defaults": {
+   "province": "Madrid",
+   "locality": "Madrid"
+  },
+  "map": {
+   "id": [
+    "id",
+    "uid"
+   ],
+   "title": [
+    "title"
+   ],
+   "description": [
+    "description"
+   ],
+   "startDate": [
+    "dtstart"
+   ],
+   "endDate": [
+    "dtend"
+   ],
+   "startTime": [
+    "time"
+   ],
+   "locality": [
+    "address.area.locality"
+   ],
+   "venue": [
+    "event-location"
+   ],
+   "address": [
+    "address.area.street-address"
+   ],
+   "category": [
+    "@type"
+   ],
+   "price": [
+    "price"
+   ],
+   "free": [
+    "free"
+   ],
+   "eventUrl": [
+    "link"
+   ],
+   "latitude": [
+    "location.latitude"
+   ],
+   "longitude": [
+    "location.longitude"
+   ],
+   "district": [
+    "address.district.@id"
+   ]
+  },
+  "region": "Comunidad de Madrid"
+ },
+ {
+  "id": "elotro",
+  "name": "El Otro Valladolid (RSS)",
+  "type": "rss",
+  "enabled": false,
+  "note": "Desactivada: pubDate es la fecha de publicación, no la del evento. Activar solo si el feed incluye fecha de celebración.",
+  "provinces": [
+   "Valladolid"
+  ],
+  "url": "https://elotrovalladolid.es/events.xml",
+  "defaults": {
+   "province": "Valladolid",
+   "locality": "Valladolid"
+  },
+  "map": {
+   "title": [
+    "title"
+   ],
+   "description": [
+    "description"
+   ],
+   "startDate": [
+    "startdate",
+    "ev:startdate"
+   ],
+   "endDate": [
+    "enddate",
+    "ev:enddate"
+   ],
+   "eventUrl": [
+    "link"
+   ],
+   "image": [
+    "enclosure"
+   ]
+  },
+  "region": "Castilla y León"
+ },
+ {
+  "id": "galicia",
+  "name": "Galicia · Axenda de Cultura (RSS)",
+  "type": "rss",
+  "parser": "galicia",
+  "enabled": true,
+  "region": "Galicia",
+  "note": "Estructura comprobada con el feed real; falta confirmar que el servidor permite CORS desde el navegador.",
+  "provinces": [
+   "A Coruña",
+   "Lugo",
+   "Ourense",
+   "Pontevedra"
+  ],
+  "url": "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0045/axenda-cultura-galicia/101/acceso-aos-datos.rss",
+  "map": {
+   "id": [
+    "guid"
+   ],
+   "title": [
+    "title"
+   ],
+   "description": [
+    "descHtml"
+   ],
+   "startDate": [
+    "start"
+   ],
+   "endDate": [
+    "end"
+   ],
+   "locality": [
+    "locality"
+   ],
+   "province": [
+    "province"
+   ],
+   "venue": [
+    "venue"
+   ],
+   "category": [
+    "category"
+   ],
+   "image": [
+    "image"
+   ],
+   "eventUrl": [
+    "link"
+   ]
+  },
+  "fallbackUrls": [
+   "https://www.cultura.gal/gl/rssaxenda",
+   "./data/galicia.rss"
+  ]
+ },
+ {
+  "id": "gijon",
+  "name": "Gijón · Agenda municipal (JSON)",
+  "type": "json",
+  "enabled": true,
+  "region": "Asturias (Gijón)",
+  "note": "Estructura comprobada con el JSON real. No trae coordenadas por centro, por lo que no aparece en el mapa. Se descartan programas de más de 200 días.",
+  "provinces": [
+   "Asturias"
+  ],
+  "url": "https://opendata.gijon.es/descargar.php?id=728&tipo=JSON",
+  "maxDurationDays": 200,
+  "defaults": {
+   "province": "Asturias",
+   "locality": "Gijón"
+  },
+  "map": {
+   "id": [
+    "id"
+   ],
+   "title": [
+    "titulo"
+   ],
+   "description": [
+    "field_boton_asistencia_registro_"
+   ],
+   "startDate": [
+    "fecha_inicio"
+   ],
+   "endDate": [
+    "fecha_fin"
+   ],
+   "startTime": [
+    "hora_inicio"
+   ],
+   "district": [
+    "distrito"
+   ],
+   "venue": [
+    "titulo_directorio"
+   ],
+   "address": [
+    "direccion_directorio"
+   ],
+   "category": [
+    "tipo",
+    "materia"
+   ],
+   "image": [
+    "imagen"
+   ],
+   "eventUrl": [
+    "alias"
+   ]
+  }
+ },
+ {
+  "id": "andalucia",
+  "name": "Andalucía · Agenda (JSON)",
+  "type": "json",
+  "enabled": true,
+  "region": "Andalucía",
+  "note": "Estructura sin verificar (el fichero no se pudo inspeccionar). Los eventos antiguos se descartan en la app. Revisa Estado de las fuentes.",
+  "provinces": [
+   "Almería",
+   "Cádiz",
+   "Córdoba",
+   "Granada",
+   "Huelva",
+   "Jaén",
+   "Málaga",
+   "Sevilla"
+  ],
+  "url": "https://www.juntadeandalucia.es/ssdigitales/festa/download-pro/dataset-agenda.json",
+  "map": {
+   "id": [
+    "id",
+    "identificador",
+    "uid"
+   ],
+   "title": [
+    "titulo",
+    "title",
+    "nombre",
+    "name",
+    "summary"
+   ],
+   "description": [
+    "descripcion",
+    "description",
+    "texto"
+   ],
+   "startDate": [
+    "fecha_inicio",
+    "fechaInicio",
+    "start_date",
+    "startDate",
+    "start",
+    "dtstart",
+    "fecha",
+    "inicio"
+   ],
+   "endDate": [
+    "fecha_fin",
+    "fechaFin",
+    "end_date",
+    "endDate",
+    "end",
+    "dtend",
+    "fin"
+   ],
+   "startTime": [
+    "hora_inicio",
+    "hora",
+    "horaInicio"
+   ],
+   "locality": [
+    "municipio",
+    "localidad",
+    "poblacion",
+    "city",
+    "municipality"
+   ],
+   "province": [
+    "provincia",
+    "province"
+   ],
+   "venue": [
+    "lugar",
+    "lugar_celebracion",
+    "espacio",
+    "place",
+    "location",
+    "ubicacion"
+   ],
+   "address": [
+    "direccion",
+    "address"
+   ],
+   "category": [
+    "categoria",
+    "tipo",
+    "type",
+    "category",
+    "tematica"
+   ],
+   "price": [
+    "precio",
+    "price"
+   ],
+   "image": [
+    "imagen",
+    "image",
+    "foto",
+    "cartel"
+   ],
+   "eventUrl": [
+    "url",
+    "enlace",
+    "link",
+    "web"
+   ],
+   "latitude": [
+    "latitud",
+    "lat",
+    "latitude"
+   ],
+   "longitude": [
+    "longitud",
+    "lon",
+    "lng",
+    "longitude"
+   ],
+   "coords": [
+    "coordenadas",
+    "geo_point_2d",
+    "geolocalizacion"
+   ]
+  },
+  "fallbackUrls": [
+   "./data/andalucia.json"
+  ]
+ }
+]
