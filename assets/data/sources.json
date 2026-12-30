@@ -457,7 +457,7 @@
   "id": "andalucia",
   "name": "Andalucía · Agenda (JSON)",
   "type": "json",
-  "enabled": true,
+  "enabled": false,
   "region": "Andalucía",
   "note": "Estructura sin verificar (el fichero no se pudo inspeccionar). Los eventos antiguos se descartan en la app. Revisa Estado de las fuentes.",
   "provinces": [
