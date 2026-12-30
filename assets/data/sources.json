@@ -53,12 +53,16 @@
    ],
    "locality": [
     "municipio",
+    "nombre_municipio",
     "localidad",
-    "poblacion"
+    "nombre_localidad",
+    "poblacion",
+    "municipio_nombre"
    ],
    "province": [
     "provincia",
-    "nombre_provincia"
+    "nombre_provincia",
+    "provincia_nombre"
    ],
    "venue": [
     "lugar_celebracion",
@@ -105,6 +109,10 @@
     "geo_point_2d",
     "geolocalizacion",
     "coordenadas"
+   ],
+   "district": [
+    "distrito",
+    "barrio"
    ]
   },
   "region": "Castilla y León"
@@ -133,6 +141,7 @@
   },
   "provinceCodes": {
    "01": "Álava",
+   "1": "Álava",
    "20": "Guipúzcoa",
    "48": "Vizcaya"
   },
@@ -168,13 +177,19 @@
     "municipalityEs",
     "municipality",
     "municipalityName",
-    "municipalityNameEs"
+    "municipalityNameEs",
+    "municipalityNameEs",
+    "municipio"
    ],
    "province": [
     "provinceNoraCode",
     "provinceEs",
     "provinceName",
-    "province"
+    "province",
+    "territoryEs",
+    "territory",
+    "territorycode",
+    "provincia"
    ],
    "venue": [
     "establishmentEs",
@@ -210,12 +225,14 @@
    "latitude": [
     "latitude",
     "lat",
-    "geo.latitude"
+    "geo.latitude",
+    "latwgs84"
    ],
    "longitude": [
     "longitude",
     "lon",
-    "geo.longitude"
+    "geo.longitude",
+    "lonwgs84"
    ]
   },
   "region": "País Vasco"
@@ -280,6 +297,9 @@
    ],
    "longitude": [
     "location.longitude"
+   ],
+   "district": [
+    "address.district.@id"
    ]
   },
   "region": "Comunidad de Madrid"
@@ -321,5 +341,243 @@
    ]
   },
   "region": "Castilla y León"
+ },
+ {
+  "id": "galicia",
+  "name": "Galicia · Axenda de Cultura (RSS)",
+  "type": "rss",
+  "parser": "galicia",
+  "enabled": true,
+  "region": "Galicia",
+  "note": "Estructura comprobada con el feed real; falta confirmar que el servidor permite CORS desde el navegador.",
+  "provinces": [
+   "A Coruña",
+   "Lugo",
+   "Ourense",
+   "Pontevedra"
+  ],
+  "url": "https://abertos.xunta.gal/catalogo/cultura-ocio-deporte/-/dataset/0045/axenda-cultura-galicia/101/acceso-aos-datos.rss",
+  "map": {
+   "id": [
+    "guid"
+   ],
+   "title": [
+    "title"
+   ],
+   "description": [
+    "descHtml"
+   ],
+   "startDate": [
+    "start"
+   ],
+   "endDate": [
+    "end"
+   ],
+   "locality": [
+    "locality"
+   ],
+   "province": [
+    "province"
+   ],
+   "venue": [
+    "venue"
+   ],
+   "category": [
+    "category"
+   ],
+   "image": [
+    "image"
+   ],
+   "eventUrl": [
+    "link"
+   ]
+  },
+  "fallbackUrls": [
+   "https://www.cultura.gal/gl/rssaxenda",
+   "./data/galicia.rss"
+  ]
+ },
+ {
+  "id": "gijon",
+  "name": "Gijón · Agenda municipal (JSON)",
+  "type": "json",
+  "enabled": true,
+  "region": "Asturias (Gijón)",
+  "note": "Estructura comprobada con el JSON real. No trae coordenadas por centro, por lo que no aparece en el mapa. Se descartan programas de más de 200 días.",
+  "provinces": [
+   "Asturias"
+  ],
+  "url": "https://opendata.gijon.es/descargar.php?id=728&tipo=JSON",
+  "maxDurationDays": 200,
+  "defaults": {
+   "province": "Asturias",
+   "locality": "Gijón"
+  },
+  "map": {
+   "id": [
+    "id"
+   ],
+   "title": [
+    "titulo"
+   ],
+   "description": [
+    "field_boton_asistencia_registro_"
+   ],
+   "startDate": [
+    "fecha_inicio"
+   ],
+   "endDate": [
+    "fecha_fin"
+   ],
+   "startTime": [
+    "hora_inicio"
+   ],
+   "district": [
+    "distrito"
+   ],
+   "venue": [
+    "titulo_directorio"
+   ],
+   "address": [
+    "direccion_directorio"
+   ],
+   "category": [
+    "tipo",
+    "materia"
+   ],
+   "image": [
+    "imagen"
+   ],
+   "eventUrl": [
+    "alias"
+   ]
+  }
+ },
+ {
+  "id": "andalucia",
+  "name": "Andalucía · Agenda (JSON)",
+  "type": "json",
+  "enabled": true,
+  "region": "Andalucía",
+  "note": "Estructura sin verificar (el fichero no se pudo inspeccionar). Los eventos antiguos se descartan en la app. Revisa Estado de las fuentes.",
+  "provinces": [
+   "Almería",
+   "Cádiz",
+   "Córdoba",
+   "Granada",
+   "Huelva",
+   "Jaén",
+   "Málaga",
+   "Sevilla"
+  ],
+  "url": "https://www.juntadeandalucia.es/ssdigitales/festa/download-pro/dataset-agenda.json",
+  "map": {
+   "id": [
+    "id",
+    "identificador",
+    "uid"
+   ],
+   "title": [
+    "titulo",
+    "title",
+    "nombre",
+    "name",
+    "summary"
+   ],
+   "description": [
+    "descripcion",
+    "description",
+    "texto"
+   ],
+   "startDate": [
+    "fecha_inicio",
+    "fechaInicio",
+    "start_date",
+    "startDate",
+    "start",
+    "dtstart",
+    "fecha",
+    "inicio"
+   ],
+   "endDate": [
+    "fecha_fin",
+    "fechaFin",
+    "end_date",
+    "endDate",
+    "end",
+    "dtend",
+    "fin"
+   ],
+   "startTime": [
+    "hora_inicio",
+    "hora",
+    "horaInicio"
+   ],
+   "locality": [
+    "municipio",
+    "localidad",
+    "poblacion",
+    "city",
+    "municipality"
+   ],
+   "province": [
+    "provincia",
+    "province"
+   ],
+   "venue": [
+    "lugar",
+    "lugar_celebracion",
+    "espacio",
+    "place",
+    "location",
+    "ubicacion"
+   ],
+   "address": [
+    "direccion",
+    "address"
+   ],
+   "category": [
+    "categoria",
+    "tipo",
+    "type",
+    "category",
+    "tematica"
+   ],
+   "price": [
+    "precio",
+    "price"
+   ],
+   "image": [
+    "imagen",
+    "image",
+    "foto",
+    "cartel"
+   ],
+   "eventUrl": [
+    "url",
+    "enlace",
+    "link",
+    "web"
+   ],
+   "latitude": [
+    "latitud",
+    "lat",
+    "latitude"
+   ],
+   "longitude": [
+    "longitud",
+    "lon",
+    "lng",
+    "longitude"
+   ],
+   "coords": [
+    "coordenadas",
+    "geo_point_2d",
+    "geolocalizacion"
+   ]
+  },
+  "fallbackUrls": [
+   "./data/andalucia.json"
+  ]
  }
 ]

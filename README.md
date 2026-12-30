@@ -15,3 +15,9 @@ Añade un objeto a `assets/data/sources.json` con `type` (`ods`, `json`, `rss`, 
 
 ## Pendiente de validar con datos reales
 Euskadi y JCyL tienen el mapeo de campos por candidatos; confírmalos en «Estado de las fuentes».
+
+## Fuentes incluidas (v2.2)
+Castilla y León (OpenDataSoft), Madrid (JSON), País Vasco (JSON paginado), Galicia (RSS), Gijón/Asturias (JSON) y Andalucía (JSON, estructura por verificar). Solo se conservan eventos desde hoy (incluido); los anteriores se eliminan en cada actualización, salvo los favoritos.
+
+## Fuentes que bloquean CORS
+La acción `.github/workflows/update-data.yml` descarga cada 6 h las fuentes de Galicia y Andalucía a `data/` (misma web), que la app usa como alternativa. Actívala en Actions ▸ «Actualizar datos de fuentes» ▸ Run workflow.

@@ -1,3 +1,0 @@
-export const VERSION = "2.1.0";
-export const KEYS = { settings: "laagenda-settings-v2" };
-export const loadJSON = async p => { const r = await fetch(p); if (!r.ok) throw new Error(p + " HTTP " + r.status); return r.json(); };

@@ -17,7 +17,7 @@ export async function fillSettings(p) {
   $("setProv").textContent = p;
   $("lastSync").textContent = !n ? "Esta provincia aún no tiene fuente de datos." : m?.at ? `Última actualización: ${fmt(new Date(m.at), { day: "numeric", month: "short" })} ${hhmm(new Date(m.at))}` : "Aún sin actualizar.";
   $("diagList").innerHTML = (m?.diag || []).map(d => d.ok
-    ? `<li>✓ <b>${esc(d.name)}</b>: ${d.count} eventos <span class="muted">(${d.received} recibidos · ${d.noDate} sin fecha · ${d.past} pasados · ${d.otherProvince} de otras provincias)</span></li>`
+    ? `<li>✓ <b>${esc(d.name)}</b>: ${d.count} eventos <span class="muted">(${d.received} recibidos · ${d.noDate} sin fecha · ${d.past} anteriores a hoy · ${d.otherProvince} de otras provincias${d.noProvince ? ` · ${d.noProvince} sin provincia` : ""}${d.tooLong ? ` · ${d.tooLong} programas muy largos` : ""})</span><br><span class="muted">Sin localidad: ${d.noLocality} · sin coordenadas: ${d.noCoords} · sin imagen: ${d.noImage}<br>Campos: ${esc(d.fields || "")}</span></li>`
     : `<li class="ko">✗ <b>${esc(d.name)}</b>: ${esc(d.error)}</li>`).join("");
   refreshInstall();
 }

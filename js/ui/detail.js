@@ -30,16 +30,6 @@ export function openDetail(e) {
   const img = $("eventDetail").querySelector(".detail-image"); if (img) img.onerror = () => img.remove();
   $("addCal").onclick = () => download(e);
   $("favEv").onclick = async () => { $("favEv").textContent = (await toggleFav(e)) ? "♥ Quitar de favoritos" : "♡ Guardar en favoritos"; };
-  $("shareEv")?.addEventListener("click", () => {
-    const text = [
-      e.title,
-      `${date}${e.startTime ? " · " + e.startTime : ""}`,
-      place,
-      safeUrl(e.eventUrl),
-      "",
-      'Si quieres ver este y otros eventos descárgate laAgenda desde "https://carltics.github.io/laagenda/"'
-    ].filter(x => x !== null && x !== undefined && x !== false).join("\n");
-    navigator.share({ title: e.title, text }).catch(() => {});
-  });
+  $("shareEv")?.addEventListener("click", () => navigator.share({ title: e.title, text: `${e.title} · ${date}`, url: e.eventUrl || location.href }).catch(() => {}));
   $("eventDialog").showModal(); $("eventDetail").scrollTop = 0;
 }
